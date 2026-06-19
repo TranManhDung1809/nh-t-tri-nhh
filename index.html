@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nhật Trình Hè 2026 · NEU</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #2a2622; --muted: #8a8276;
+    --line: #e3ddd0; --accent: #b5472d; --accent-soft: #f0e4df;
+    --done: #5a7d4f; --done-soft: #e8efe4; --partial: #c98a3a; --partial-soft: #f6ecd9;
+  }
+  html, body { overscroll-behavior-y: contain; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 12px 28px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .brand { font-size: 12px; letter-spacing: 1.5px; color: var(--muted); font-weight: 600; }
+  .brand b { color: var(--accent); }
+  .toolbtns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn-edit {
+    background: var(--paper); border: 1px solid var(--line); color: var(--muted);
+    padding: 7px 11px; border-radius: 9px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn-edit:active { background: var(--accent-soft); }
+  .btn-edit:hover { border-color: var(--accent); color: var(--accent); }
+
+  .streak {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 14px; margin-bottom: 13px; display: flex; justify-content: space-between; align-items: center;
+    gap: 10px;
+  }
+  .streak .col { min-width: 0; }
+  .streak .num { font-size: 19px; font-weight: 800; color: var(--accent); }
+  .streak .fire { font-size: 19px; font-weight: 800; color: var(--partial); }
+  .streak .lbl { color: var(--muted); font-size: 10.5px; }
+  .progressbar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 7px; }
+  .progressbar > div { height: 100%; background: var(--done); width: 0%; transition: width .3s; }
+
+  .page {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 18px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); min-height: 56vh;
+  }
+  .page-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid var(--ink); padding-bottom: 9px; margin-bottom: 4px;
+  }
+  .page-head .day { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+  .page-head .sub { font-size: 12px; color: var(--muted); }
+  .motto { font-size: 12px; font-style: italic; color: var(--muted); margin: 9px 0 16px; }
+
+  .section { margin-bottom: 16px; }
+  .section-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 7px;
+  }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 9px 8px; border-radius: 9px; cursor: pointer; user-select: none; }
+  .task:active { background: var(--accent-soft); }
+  @media (hover:hover){ .task:hover { background: var(--accent-soft); } }
+  .task.done { background: var(--done-soft); }
+  .checkbox {
+    width: 24px; height: 24px; min-width: 24px; border: 2px solid var(--line); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all .15s; background: #fff;
+  }
+  .task.done .checkbox { background: var(--done); border-color: var(--done); }
+  .checkbox svg { width: 14px; height: 14px; stroke: #fff; stroke-width: 3.5; fill: none; opacity: 0; transition: opacity .15s; }
+  .task.done .checkbox svg { opacity: 1; }
+  .task-label { font-size: 15px; line-height: 1.45; padding-top: 2px; }
+  .task.done .task-label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--done); }
+
+  .reason { margin-top: 20px; }
+  .reason label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .reason textarea {
+    width: 100%; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px;
+    font-family: inherit; font-size: 14px; color: var(--ink); resize: vertical; min-height: 52px; background: #fffef9;
+  }
+  .reason textarea:focus { outline: none; border-color: var(--accent); border-style: solid; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+  .nav button {
+    flex: 1; padding: 14px 8px; border: 1px solid var(--line); background: var(--paper);
+    border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .nav button:active:not(:disabled) { background: var(--accent-soft); }
+  .nav button:disabled { opacity: 0.35; cursor: default; }
+  .nav .jump { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; background: var(--paper); }
+  .nav .jump input { width: 46px; border: none; text-align: center; font-size: 15px; font-weight: 700; font-family: inherit; color: var(--ink); background: transparent; padding: 13px 0; }
+  .nav .jump input:focus { outline: none; }
+  .nav .jump span { font-size: 12px; color: var(--muted); }
+
+  /* Overlay / modal */
+  .overlay { position: fixed; inset: 0; background: rgba(20,18,15,0.5); display: none; align-items: flex-start; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--paper); border-radius: 16px; width: 100%; max-width: 520px; padding: 20px; margin: auto; }
+  .modal h2 { font-size: 18px; margin-bottom: 4px; }
+  .modal .desc { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+
+  .edit-group { margin-bottom: 16px; }
+  .edit-item { display: flex; gap: 8px; margin-bottom: 7px; align-items: center; }
+  .edit-item input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 14px; color: var(--ink); }
+  .edit-item input:focus { outline: none; border-color: var(--accent); }
+  .edit-item .del { border: none; background: var(--accent-soft); color: var(--accent); width: 32px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 18px; flex: 0 0 auto; }
+  .add-task { border: 1px dashed var(--line); background: none; color: var(--muted); padding: 9px; border-radius: 8px; cursor: pointer; font-size: 13px; width: 100%; font-weight: 600; }
+  .add-task:active { background: var(--accent-soft); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .modal-actions button { flex: 1; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; }
+  .save-btn { background: var(--accent); color: #fff; }
+  .cancel-btn { background: var(--accent-soft); color: var(--accent); }
+  .add-section { width: 100%; border: 1px dashed var(--accent); background: none; color: var(--accent); padding: 11px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; margin-bottom: 16px; }
+  .sec-head { display:flex; justify-content: space-between; align-items:center; margin-bottom: 8px; gap: 8px; }
+  .sec-head input { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); text-transform: uppercase; border: 1px solid transparent; border-radius: 6px; padding: 6px; font-family: inherit; background: var(--accent-soft); flex: 1; }
+  .sec-head input:focus { outline: none; border-color: var(--accent); }
+  .sec-head .del-sec { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 12px; flex: 0 0 auto; }
+
+  .field-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 12px; background: var(--accent-soft); border-radius: 10px; }
+  .field-row label { font-size: 13px; font-weight: 600; color: var(--ink); flex: 1; }
+  .field-row input { width: 70px; border: 1px solid var(--line); border-radius: 8px; padding: 9px; font-family: inherit; font-size: 15px; font-weight: 700; text-align: center; color: var(--ink); }
+  .field-row input:focus { outline: none; border-color: var(--accent); }
+
+  /* Stats */
+  .stat-block { margin-bottom: 18px; }
+  .stat-block > .sbt { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .stat-task { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .stat-task:last-child { border-bottom: none; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .stat-name { font-size: 14px; line-height: 1.35; }
+  .stat-count { font-size: 13px; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 99px; background: var(--done-soft); color: var(--done); }
+  .stat-count.warn { background: var(--accent-soft); color: var(--accent); }
+  .stat-bar { height: 5px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 7px; }
+  .stat-bar > div { height: 100%; background: var(--done); }
+  .miss-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .miss-list .lbl { font-size: 11px; color: var(--muted); width: 100%; margin-bottom: 2px; }
+  .miss-chip { border: 1px solid var(--accent); color: var(--accent); background: var(--paper); border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .miss-chip:active { background: var(--accent); color: #fff; }
+  .miss-none { font-size: 12px; color: var(--done); margin-top: 6px; font-weight: 600; }
+
+  /* Calendar grid */
+  .cal-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-bottom: 16px; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+    cursor: pointer; color: var(--muted); position: relative;
+  }
+  .cal-cell.full { background: var(--done); border-color: var(--done); color: #fff; }
+  .cal-cell.partial { background: var(--partial-soft); border-color: var(--partial); color: var(--partial); }
+  .cal-cell.today { box-shadow: 0 0 0 2px var(--accent); }
+  .cal-cell:active { transform: scale(0.94); }
+  .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+  .dot.full { background: var(--done); border-color: var(--done); }
+  .dot.partial { background: var(--partial-soft); border-color: var(--partial); }
+  .dot.empty { background: var(--paper); }
+
+  .io-note { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; background: var(--accent-soft); padding: 12px; border-radius: 10px; }
+  .io-btn-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .io-btn-row button { flex: 1; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid var(--accent); background: var(--paper); color: var(--accent); }
+  .io-btn-row button:active { background: var(--accent-soft); }
+
+  .reset-line { text-align: center; margin-top: 16px; }
+  .reset-line button { background: none; border: none; color: var(--muted); font-size: 11px; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">NHẬT TRÌNH HÈ 2026 · <b>NEU</b></div>
+    <div class="toolbtns">
+      <button class="btn-edit" id="openCal">🗓 Lịch</button>
+      <button class="btn-edit" id="openStats">📊 Thống kê</button>
+      <button class="btn-edit" id="openIo">💾 Lưu</button>
+      <button class="btn-edit" id="openEditor">✎ Sửa</button>
+    </div>
+  </div>
+
+  <div class="streak">
+    <div class="col">
+      <span class="fire" id="curStreak">0</span>
+      <span class="lbl">🔥 chuỗi hiện tại</span>
+    </div>
+    <div class="col" style="flex:1">
+      <span class="num" id="streakNum">0</span>
+      <span class="lbl"> ngày đủ 100%</span>
+      <div class="progressbar"><div id="progFill"></div></div>
+    </div>
+    <div class="col" style="text-align:right">
+      <div class="lbl">Đã tick</div>
+      <div style="font-weight:700; font-size:15px" id="totalTicks">0</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="page-head">
+      <div class="day" id="dayTitle">NGÀY 1</div>
+      <div class="sub" id="daySub">/ 80</div>
+    </div>
+    <div class="motto">Mỗi ngày một chút — bền bỉ tạo nên khác biệt. Đừng phá vỡ chuỗi.</div>
+    <div id="sections"></div>
+    <div class="reason">
+      <label>Lý do không hoàn thành</label>
+      <textarea id="reasonBox" placeholder="Ghi lại nếu hôm nay lỡ chuỗi..."></textarea>
+    </div>
+    <div class="nav">
+      <button id="prevBtn">‹ Trước</button>
+      <div class="jump"><input type="number" id="jumpInput" min="1" value="1"><span id="jumpTotal">/ 80</span></div>
+      <button id="nextBtn">Sau ›</button>
+    </div>
+  </div>
+
+  <div class="reset-line"><button id="resetAll">Xóa toàn bộ dữ liệu</button></div>
+</div>
+
+<!-- Editor -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>Sửa task & số ngày</h2>
+    <p class="desc">Thay đổi áp dụng cho <b>tất cả các ngày</b>. Tick của bạn được giữ nguyên theo từng task.</p>
+    <div class="field-row">
+      <label>Tổng số ngày</label>
+      <input type="number" id="daysInput" min="1" max="999">
+    </div>
+    <div id="editSections"></div>
+    <button class="add-section" id="addSection">+ Thêm mục mới</button>
+    <div class="modal-actions">
+      <button class="cancel-btn" id="cancelEdit">Hủy</button>
+      <button class="save-btn" id="saveEdit">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="overlay" id="statsOverlay">
+  <div class="modal">
+    <h2>Thống kê</h2>
+    <p class="desc">Số lần hoàn thành mỗi task. Bấm vào số ngày chưa làm để nhảy tới ngày đó.</p>
+    <div id="statsBody"></div>
+    <div class="modal-actions"><button class="save-btn" id="closeStats">Đóng</button></div>
+  </div>
+</div>
+
+<!-- Calendar -->
+<div class="overlay" id="calOverlay">
+  <div class="modal">
+    <h2>Lịch tổng</h2>
+    <p class="desc">Nhìn nhanh ngày nào đủ/thiếu. Bấm vào ô để mở ngày đó.</p>
+    <div class="cal-legend">
+      <span><i class="dot full"></i> Đủ 100%</span>
+      <span><i class="dot partial"></i> Làm một phần</span>
+      <span><i class="dot empty"></i> Chưa làm</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="modal-actions"><button class="save-btn" id="closeCal">Đóng</button></div>
+  </div>
+</div>
+
+<!-- Backup -->
+<div class="overlay" id="ioOverlay">
+  <div class="modal">
+    <h2>Sao lưu & chuyển máy</h2>
+    <div class="io-note">
+      <b>Xuất:</b> tải về 1 file chứa toàn bộ tick, lý do, task. Giữ file này để phòng mất dữ liệu.<br><br>
+      <b>Nhập:</b> mở web trên máy/trình duyệt mới rồi nhập file đó vào — dữ liệu sẽ chuyển sang.<br><br>
+      ⚠️ Nhập sẽ <b>ghi đè</b> toàn bộ dữ liệu hiện có.
+    </div>
+    <div class="io-btn-row">
+      <button id="exportBtn">⬇ Xuất file</button>
+      <button id="importBtn">⬆ Nhập file</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+    <div class="modal-actions"><button class="cancel-btn" id="closeIo">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_TASKS = "nt2026_tasks";
+  var LS_STATE = "nt2026_state";
+  var LS_DAY   = "nt2026_curday";
+  var LS_DAYS  = "nt2026_totaldays";
+
+  var DEFAULT_DAYS = 80;
+  var DEFAULT_TASKS = [
+    { id:"s_eng", title:"Tiếng Anh — Đọc · Nghe · Nói", items:[
+      { id:"t1", label:"Đọc Extensive — VNExpress English 2 bài/ngày" },
+      { id:"t2", label:"Đọc Intensive — SLĐTAKT 1 passage/ngày" },
+      { id:"t3", label:"Nghe Extensive — Bài giảng 1 video/ngày" },
+      { id:"t4", label:"Nghe Intensive — dictation + shadowing 1 video/ngày" },
+      { id:"t5", label:"Luyện nói với Claude 1h/ngày" }
+    ]},
+    { id:"s_fit", title:"Giảm cân — 17:00 hằng ngày", items:[
+      { id:"t6", label:"Hít đất" },
+      { id:"t7", label:"Squat" },
+      { id:"t8", label:"Chạy 5K (ngày lẻ) · Đi bộ nhanh 20' (ngày chẵn)" }
+    ]},
+    { id:"s_read", title:"Đọc sách — 10 trang/ngày", items:[
+      { id:"t9", label:"Đọc sách 10 trang" }
+    ]}
+  ];
+
+  function load(k, f){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch(e){ return f; } }
+  function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  var tasks = load(LS_TASKS, null) || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  var state = load(LS_STATE, {});
+  var totalDays = load(LS_DAYS, DEFAULT_DAYS);
+  var curDay = load(LS_DAY, 1);
+  if (curDay < 1) curDay = 1; if (curDay > totalDays) curDay = totalDays;
+
+  function dayState(d){
+    if(!state[d]) state[d] = { ticks:{}, reason:"" };
+    if(!state[d].ticks) state[d].ticks = {};
+    return state[d];
+  }
+  function allTaskIds(){ var ids=[]; tasks.forEach(function(s){ s.items.forEach(function(it){ ids.push(it.id); }); }); return ids; }
+  function tickCount(d){ var c=0; if(state[d]&&state[d].ticks){ allTaskIds().forEach(function(id){ if(state[d].ticks[id]) c++; }); } return c; }
+
+  var sectionsEl = document.getElementById("sections");
+
+  function render(){
+    document.getElementById("dayTitle").textContent = "NGÀY " + curDay;
+    document.getElementById("daySub").textContent = "/ " + totalDays;
+    document.getElementById("jumpInput").value = curDay;
+    document.getElementById("jumpInput").max = totalDays;
+    document.getElementById("jumpTotal").textContent = "/ " + totalDays;
+
+    var ds = dayState(curDay);
+    sectionsEl.innerHTML = "";
+    tasks.forEach(function(sec){
+      var secDiv = document.createElement("div"); secDiv.className = "section";
+      var t = document.createElement("div"); t.className = "section-title"; t.textContent = sec.title;
+      secDiv.appendChild(t);
+      sec.items.forEach(function(it){
+        var row = document.createElement("div");
+        row.className = "task" + (ds.ticks[it.id] ? " done" : "");
+        row.innerHTML = '<div class="checkbox"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="task-label"></div>';
+        row.querySelector(".task-label").textContent = it.label;
+        row.addEventListener("click", function(){
+          var s = dayState(curDay);
+          if(s.ticks[it.id]) delete s.ticks[it.id]; else s.ticks[it.id] = true;
+          save(LS_STATE, state); row.classList.toggle("done"); updateStats();
+        });
+        secDiv.appendChild(row);
+      });
+      sectionsEl.appendChild(secDiv);
+    });
+    document.getElementById("reasonBox").value = ds.reason || "";
+    document.getElementById("prevBtn").disabled = (curDay <= 1);
+    document.getElementById("nextBtn").disabled = (curDay >= totalDays);
+    updateStats();
+  }
+
+  document.getElementById("reasonBox").addEventListener("input", function(){
+    dayState(curDay).reason = this.value; save(LS_STATE, state);
+  });
+
+  function updateStats(){
+    var ids = allTaskIds(), fullDays = 0, totalTicks = 0;
+    for(var d=1; d<=totalDays; d++){
+      var c = tickCount(d); totalTicks += c;
+      if(ids.length > 0 && c === ids.length) fullDays++;
+    }
+    // current streak: consecutive full days ending at the most recent active day
+    var lastActive = 0;
+    for(var da=1; da<=totalDays; da++){ if(tickCount(da) > 0) lastActive = da; }
+    var cur = 0;
+    for(var d2=lastActive; d2>=1; d2--){
+      var c2 = tickCount(d2);
+      if(ids.length>0 && c2===ids.length) cur++; else break;
+    }
+    document.getElementById("streakNum").textContent = fullDays;
+    document.getElementById("totalTicks").textContent = totalTicks;
+    document.getElementById("curStreak").textContent = cur;
+    document.getElementById("progFill").style.width = (totalDays? fullDays/totalDays*100 : 0) + "%";
+  }
+
+  function goTo(d){
+    d = parseInt(d,10); if(isNaN(d)) return;
+    if(d < 1) d = 1; if(d > totalDays) d = totalDays;
+    curDay = d; save(LS_DAY, curDay); render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.getElementById("prevBtn").onclick = function(){ goTo(curDay-1); };
+  document.getElementById("nextBtn").onclick = function(){ goTo(curDay+1); };
+  document.getElementById("jumpInput").addEventListener("change", function(){ goTo(this.value); });
+  document.addEventListener("keydown", function(e){
+    if(document.querySelector(".overlay.open")) return;
+    if(e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if(e.key === "ArrowLeft") goTo(curDay-1);
+    if(e.key === "ArrowRight") goTo(curDay+1);
+  });
+
+  // ---- Editor ----
+  var overlay = document.getElementById("overlay");
+  var editSections = document.getElementById("editSections");
+  var draft = null;
+  function renderEditor(){
+    editSections.innerHTML = "";
+    draft.forEach(function(sec, si){
+      var g = document.createElement("div"); g.className = "edit-group";
+      var head = document.createElement("div"); head.className = "sec-head";
+      var ti = document.createElement("input"); ti.value = sec.title;
+      ti.addEventListener("input", function(){ draft[si].title = this.value; });
+      var delSec = document.createElement("button"); delSec.className = "del-sec"; delSec.textContent = "Xóa mục";
+      delSec.onclick = function(){ draft.splice(si,1); renderEditor(); };
+      head.appendChild(ti); head.appendChild(delSec); g.appendChild(head);
+      sec.items.forEach(function(it, ii){
+        var row = document.createElement("div"); row.className = "edit-item";
+        var inp = document.createElement("input"); inp.value = it.label;
+        inp.addEventListener("input", function(){ draft[si].items[ii].label = this.value; });
+        var del = document.createElement("button"); del.className = "del"; del.innerHTML = "×";
+        del.onclick = function(){ draft[si].items.splice(ii,1); renderEditor(); };
+        row.appendChild(inp); row.appendChild(del); g.appendChild(row);
+      });
+      var add = document.createElement("button"); add.className = "add-task"; add.textContent = "+ Thêm task";
+      add.onclick = function(){ draft[si].items.push({ id:"t"+Date.now()+Math.floor(Math.random()*999), label:"" }); renderEditor(); };
+      g.appendChild(add); editSections.appendChild(g);
+    });
+  }
+  document.getElementById("openEditor").onclick = function(){
+    draft = JSON.parse(JSON.stringify(tasks));
+    document.getElementById("daysInput").value = totalDays;
+    renderEditor(); overlay.classList.add("open");
+  };
+  document.getElementById("addSection").onclick = function(){
+    draft.push({ id:"s"+Date.now(), title:"MỤC MỚI", items:[{ id:"t"+Date.now(), label:"" }] });
+    renderEditor();
+  };
+  document.getElementById("cancelEdit").onclick = function(){ overlay.classList.remove("open"); };
+  document.getElementById("saveEdit").onclick = function(){
+    draft.forEach(function(s){ s.items = s.items.filter(function(it){ return it.label.trim() !== ""; }); });
+    draft = draft.filter(function(s){ return s.items.length > 0; });
+    if(draft.length === 0){ alert("Cần ít nhất một task."); return; }
+    var nd = parseInt(document.getElementById("daysInput").value, 10);
+    if(isNaN(nd) || nd < 1){ alert("Số ngày không hợp lệ."); return; }
+    tasks = draft; totalDays = nd;
+    save(LS_TASKS, tasks); save(LS_DAYS, totalDays);
+    if(curDay > totalDays){ curDay = totalDays; save(LS_DAY, curDay); }
+    overlay.classList.remove("open"); render();
+  };
+  overlay.addEventListener("click", function(e){ if(e.target === overlay) overlay.classList.remove("open"); });
+
+  // ---- Stats ----
+  var statsOverlay = document.getElementById("statsOverlay");
+  var statsBody = document.getElementById("statsBody");
+  function renderStats(){
+    statsBody.innerHTML = "";
+    tasks.forEach(function(sec){
+      var block = document.createElement("div"); block.className = "stat-block";
+      var bt = document.createElement("div"); bt.className = "sbt"; bt.textContent = sec.title; block.appendChild(bt);
+      sec.items.forEach(function(it){
+        var doneDays=[], missDays=[];
+        for(var d=1; d<=totalDays; d++){
+          if(state[d] && state[d].ticks && state[d].ticks[it.id]) doneDays.push(d); else missDays.push(d);
+        }
+        var cnt = doneDays.length;
+        var card = document.createElement("div"); card.className = "stat-task";
+        var row = document.createElement("div"); row.className = "stat-row";
+        var nm = document.createElement("div"); nm.className = "stat-name"; nm.textContent = it.label;
+        var ct = document.createElement("div"); ct.className = "stat-count" + (cnt < totalDays ? " warn" : "");
+        ct.textContent = cnt + " / " + totalDays;
+        row.appendChild(nm); row.appendChild(ct); card.appendChild(row);
+        var bar = document.createElement("div"); bar.className = "stat-bar";
+        var fill = document.createElement("div"); fill.style.width = (totalDays? cnt/totalDays*100:0) + "%";
+        bar.appendChild(fill); card.appendChild(bar);
+        if(missDays.length === 0){
+          var none = document.createElement("div"); none.className = "miss-none";
+          none.textContent = "✓ Hoàn thành đủ " + totalDays + " ngày"; card.appendChild(none);
+        } else {
+          var ml = document.createElement("div"); ml.className = "miss-list";
+          var lbl = document.createElement("div"); lbl.className = "lbl";
+          lbl.textContent = "Chưa làm (" + missDays.length + " ngày) — bấm để tới:";
+          ml.appendChild(lbl);
+          missDays.forEach(function(d){
+            var chip = document.createElement("button"); chip.className = "miss-chip"; chip.textContent = d;
+            chip.onclick = function(){ statsOverlay.classList.remove("open"); goTo(d); };
+            ml.appendChild(chip);
+          });
+          card.appendChild(ml);
+        }
+        block.appendChild(card);
+      });
+      statsBody.appendChild(block);
+    });
+  }
+  document.getElementById("openStats").onclick = function(){ renderStats(); statsOverlay.classList.add("open"); };
+  document.getElementById("closeStats").onclick = function(){ statsOverlay.classList.remove("open"); };
+  statsOverlay.addEventListener("click", function(e){ if(e.target === statsOverlay) statsOverlay.classList.remove("open"); });
+
+  // ---- Calendar ----
+  var calOverlay = document.getElementById("calOverlay");
+  var calGrid = document.getElementById("calGrid");
+  function renderCal(){
+    calGrid.innerHTML = "";
+    var ids = allTaskIds();
+    for(var d=1; d<=totalDays; d++){
+      var c = tickCount(d);
+      var cell = document.createElement("div"); cell.className = "cal-cell";
+      if(ids.length>0 && c===ids.length) cell.className += " full";
+      else if(c>0) cell.className += " partial";
+      if(d===curDay) cell.className += " today";
+      cell.textContent = d;
+      (function(dd){ cell.onclick = function(){ calOverlay.classList.remove("open"); goTo(dd); }; })(d);
+      calGrid.appendChild(cell);
+    }
+  }
+  document.getElementById("openCal").onclick = function(){ renderCal(); calOverlay.classList.add("open"); };
+  document.getElementById("closeCal").onclick = function(){ calOverlay.classList.remove("open"); };
+  calOverlay.addEventListener("click", function(e){ if(e.target === calOverlay) calOverlay.classList.remove("open"); });
+
+  // ---- Backup (export / import) ----
+  var ioOverlay = document.getElementById("ioOverlay");
+  document.getElementById("exportBtn").onclick = function(){
+    var data = { v:1, tasks:tasks, state:state, totalDays:totalDays, curDay:curDay, exportedAt:new Date().toISOString() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var stamp = new Date().toISOString().slice(0,10);
+    a.href = url; a.download = "nhat-trinh-he-2026-backup-" + stamp + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  };
+  document.getElementById("importBtn").onclick = function(){ document.getElementById("importFile").click(); };
+  document.getElementById("importFile").addEventListener("change", function(e){
+    var file = e.target.files[0]; if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try {
+        var data = JSON.parse(ev.target.result);
+        if(!data.tasks || !data.state){ alert("File không đúng định dạng."); return; }
+        if(!confirm("Nhập sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại. Tiếp tục?")){ return; }
+        tasks = data.tasks;
+        state = data.state;
+        totalDays = data.totalDays || DEFAULT_DAYS;
+        curDay = data.curDay || 1;
+        if(curDay > totalDays) curDay = totalDays;
+        save(LS_TASKS, tasks); save(LS_STATE, state); save(LS_DAYS, totalDays); save(LS_DAY, curDay);
+        ioOverlay.classList.remove("open");
+        render();
+        alert("Đã nhập dữ liệu thành công.");
+      } catch(err){ alert("Không đọc được file: " + err.message); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  document.getElementById("closeIo").onclick = function(){ ioOverlay.classList.remove("open"); };
+  ioOverlay.addEventListener("click", function(e){ if(e.target === ioOverlay) ioOverlay.classList.remove("open"); });
+
+  // ---- Reset ----
+  document.getElementById("resetAll").onclick = function(){
+    if(confirm("Xóa toàn bộ tick, lý do và đưa task + số ngày về mặc định?")){
+      localStorage.removeItem(LS_TASKS); localStorage.removeItem(LS_STATE);
+      localStorage.removeItem(LS_DAY); localStorage.removeItem(LS_DAYS);
+      tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+      state = {}; curDay = 1; totalDays = DEFAULT_DAYS; render();
+    }
+  };
+
+  document.getElementById("openIo").onclick = function(){ ioOverlay.classList.add("open"); };
+
+  render();
+})();
+</script>
+</body>
+</html>
